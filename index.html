@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HR Candidate Email Response Tool</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="container">
+    <h2>HR Candidate Email Response Tool</h2>
+
+    <form id="emailForm" action="send_email.php" method="POST" onsubmit="return validateForm()">
+      <label>Candidate Name:</label>
+      <input type="text" name="candidate_name" id="candidate_name" placeholder="Enter candidate name" required>
+
+      <label>Candidate Email:</label>
+      <input type="email" name="candidate_email" id="candidate_email" placeholder="Enter candidate email" required>
+
+      <label>Position Applied:</label>
+      <input type="text" name="position" id="position" placeholder="Enter position name" required>
+
+      <label>Status:</label>
+      <div class="radio-group">
+        <label><input type="radio" name="status" value="selected" required> Selected</label>
+        <label><input type="radio" name="status" value="rejected"> Rejected</label>
+      </div>
+
+      <button type="button" onclick="previewEmail()">Preview Email</button>
+      <button type="submit">Send Email</button>
+    </form>
+
+    <div id="previewBox" class="hidden">
+      <h3>Email Preview:</h3>
+      <pre id="previewText"></pre>
+    </div>
+  </div>
+
+  <script>
+    function getTemplate(status, name, position) {
+      if (status === "selected") {
+        return `Dear ${name},
+
+We are pleased to inform you that you have been selected for the position of ${position}.
+
+Please reply to this email to confirm your acceptance.
+
+Best regards,
+HR Team`;
+      } else {
+        return `Dear ${name},
+
+Thank you for applying for the position of ${position}.
+
+We regret to inform you that we have decided to move forward with other candidates.
+
+Best regards,
+HR Team`;
+      }
+    }
+
+    function previewEmail() {
+      const name = document.getElementById("candidate_name").value.trim();
+      const position = document.getElementById("position").value.trim();
+      const status = document.querySelector('input[name="status"]:checked');
+      const previewBox = document.getElementById("previewBox");
+      const previewText = document.getElementById("previewText");
+
+      if (!name || !position || !status) {
+        alert("Please fill in all required fields before previewing.");
+        return;
+      }
+
+      previewBox.classList.remove("hidden");
+      previewText.textContent = getTemplate(status.value, name, position);
+    }
+
+    function validateForm() {
+      const email = document.getElementById("candidate_email").value;
+      if (!email.includes("@")) {
+        alert("Please enter a valid email address.");
+        return false;
+      }
+      return true;
+    }
+  </script>
+</body>
+</html>

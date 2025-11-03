@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Candidate Technical Assessment</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* small custom styles */
+    .option-selected { background-color: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.4); }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-start justify-center p-6">
+  <div class="w-full max-w-4xl bg-white rounded-lg shadow p-6">
+    <header class="mb-6">
+      <h1 class="text-2xl font-semibold text-gray-800">Candidate Technical Assessment System</h1>
+      <p class="text-sm text-gray-500 mt-1">Select languages, take the quiz and upload resume if you pass.</p>
+    </header>
+
+    <!-- Step 1: Language Selection -->
+    <section id="step-select" class="">
+      <h2 class="text-lg font-medium mb-2">Choose languages (multi-select)</h2>
+      <div id="langList" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4"></div>
+      <div class="flex items-center gap-3">
+        <label class="text-sm text-gray-600">Number of questions:</label>
+        <select id="numQuestions" class="border rounded px-2 py-1">
+          <option value="5">5</option>
+          <option value="10" selected>10</option>
+          <option value="15">15</option>
+        </select>
+        <button id="startBtn" class="ml-auto bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Start Test</button>
+      </div>
+    </section>
+
+    <!-- Step 2: Quiz -->
+    <section id="step-quiz" class="hidden mt-4">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 id="qLang" class="text-sm text-gray-600"></h2>
+          <h3 id="qIndex" class="text-lg font-semibold text-gray-800"></h3>
+        </div>
+        <div class="text-sm text-gray-600">Score: <span id="liveScore">0</span></div>
+      </div>
+
+      <div class="mb-3">
+        <div class="bg-gray-100 rounded p-4 min-h-[80px]">
+          <p id="questionText" class="text-gray-800"></p>
+        </div>
+      </div>
+
+      <!-- options -->
+      <div id="optionsWrap" class="grid gap-3 mb-4"></div>
+
+      <!-- navigation & progress -->
+      <div class="flex items-center gap-3">
+        <button id="prevBtn" class="px-3 py-2 bg-gray-200 rounded hover:bg-gray-300">Previous</button>
+        <button id="nextBtn" class="px-3 py-2 bg-gray-200 rounded hover:bg-gray-300">Next</button>
+        <div class="flex-1">
+          <div class="h-2 bg-gray-200 rounded">
+            <div id="progressBar" class="h-2 bg-blue-600 rounded" style="width:0%"></div>
+          </div>
+        </div>
+        <button id="submitBtn" class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">Submit</button>
+      </div>
+    </section>
+
+    <!-- Step 3: Result -->
+    <section id="step-result" class="hidden mt-6">
+      <h2 class="text-xl font-semibold mb-2">Result</h2>
+      <div id="resultBox" class="bg-gray-50 border rounded p-4 mb-4"></div>
+
+      <div id="resumeArea" class="hidden">
+        <h3 class="text-lg font-medium mb-2">Upload Resume</h3>
+        <form id="uploadForm" enctype="multipart/form-data">
+          <input type="file" id="resumeFile" name="resume" accept=".pdf,.doc,.docx" class="mb-3" />
+          <div class="flex items-center gap-3">
+            <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700">Upload</button>
+            <div id="uploadStatus" class="text-sm text-gray-600"></div>
+          </div>
+        </form>
+      </div>
+
+      <div id="failArea" class="hidden text-red-600">
+        <p>You did not reach the passing score. Please try again later.</p>
+      </div>
+
+      <div class="mt-4">
+        <button id="restartBtn" class="px-3 py-2 bg-gray-200 rounded hover:bg-gray-300">Restart</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+  /***************************************************************************
+   * Sample Question Bank (keep it simple here; in production you'd load JSON)
+   * Each question object: { question, options:[], correctAnswer (index), language }
+   ***************************************************************************/
+  const QUESTION_BANK = [
+    // JavaScript
+    { question: "What is the output of: typeof typeof 1 ?", options: ["number","string","undefined","object"], correctAnswer: 1, language: "JavaScript" },
+    { question: "Which method is used to parse JSON string to object?", options: ["JSON.stringify","JSON.parse","JSON.object","parse.JSON"], correctAnswer: 1, language: "JavaScript" },
+    { question: "What is a closure in JavaScript?", options: ["A function with preserved scope","A DOM element","A new object","An array method"], correctAnswer: 0, language: "JavaScript" },
+    { question: "Which keyword declares a block-scoped variable?", options: ["var","let","function","static"], correctAnswer: 1, language: "JavaScript" },
+    { question: "Which symbol is used for arrow functions?", options: ["=>","->","=>=","==>"], correctAnswer: 0, language: "JavaScript" },
+
+    // Python
+    { question: "Which data type is immutable in Python?", options: ["list","dict","tuple","set"], correctAnswer: 2, language: "Python" },
+    { question: "Which keyword is used to create a function in Python?", options: ["def","function","fun","lambda"], correctAnswer: 0, language: "Python" },
+    { question: "What does 'len()' do in Python?", options: ["Return length","Lowercase string","Convert type","None"], correctAnswer: 0, language: "Python" },
+    { question: "How do you create a list in Python?", options: ["()","{}","[]","<>"], correctAnswer: 2, language: "Python" },
+    { question: "What is the file extension for Python files?", options: [".py",".java",".js",".pt"], correctAnswer: 0, language: "Python" },
+
+    // Java
+    { question: "Which is not a Java access modifier?", options: ["public","private","protected","open"], correctAnswer: 3, language: "Java" },
+    { question: "Which keyword is used for inheritance?", options: ["extends","implements","inherits","uses"], correctAnswer: 0, language: "Java" },
+    { question: "What is JVM?", options: ["Java Virtual Machine","Java Variable Manager","Java Version Manager","None"], correctAnswer: 0, language: "Java" },
+    { question: "Which method starts a Java program?", options: ["main()","start()","run()","init()"], correctAnswer: 0, language: "Java" },
+    { question: "Which data type holds true/false?", options: ["int","double","boolean","char"], correctAnswer: 2, language: "Java" },
+
+    // C++
+    { question: "Which operator is used for scope resolution in C++?", options: [":", "::", "->", "."], correctAnswer: 1, language: "C++" },
+    { question: "Which header is needed for std::cout?", options: ["<stdio.h>","<iostream>","<string>","<vector>"], correctAnswer: 1, language: "C++" },
+    { question: "Which feature is not in C++?", options: ["Pointers","Templates","Garbage Collection","Operator overloading"], correctAnswer: 2, language: "C++" },
+
+    // Add more questions or languages as required...
+  ];
+
+  /***************************************************************************
+   * App State
+   ***************************************************************************/
+  const LANGUAGES = [...new Set(QUESTION_BANK.map(q=>q.language))]; // auto-detect languages
+  const PASS_PERCENT = 60; // pass threshold
+
+  // Elements
+  const langList = document.getElementById('langList');
+  const startBtn = document.getElementById('startBtn');
+  const numQuestionsSelect = document.getElementById('numQuestions');
+
+  const stepSelect = document.getElementById('step-select');
+  const stepQuiz = document.getElementById('step-quiz');
+  const stepResult = document.getElementById('step-result');
+
+  const qIndexEl = document.getElementById('qIndex');
+  const qLangEl = document.getElementById('qLang');
+  const questionText = document.getElementById('questionText');
+  const optionsWrap = document.getElementById('optionsWrap');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const submitBtn = document.getElementById('submitBtn');
+  const progressBar = document.getElementById('progressBar');
+  const liveScore = document.getElementById('liveScore');
+
+  const resultBox = document.getElementById('resultBox');
+  const resumeArea = document.getElementById('resumeArea');
+  const failArea = document.getElementById('failArea');
+  const uploadForm = document.getElementById('uploadForm');
+  const resumeFile = document.getElementById('resumeFile');
+  const uploadStatus = document.getElementById('uploadStatus');
+  const restartBtn = document.getElementById('restartBtn');
+
+  // Runtime state
+  let selectedLangs = [];
+  let quizQuestions = [];     // assigned questions for this session
+  let currentIndex = 0;
+  let answers = {};          // map questionIndex -> selectedOptionIndex
+  let score = 0;
+
+  /***************************************************************************
+   * Initialize language list UI
+   ***************************************************************************/
+  function initLanguages() {
+    LANGUAGES.forEach(lang => {
+      const id = `lang_${lang.replace(/\W/g,'')}`;
+      const wrapper = document.createElement('label');
+      wrapper.className = 'flex items-center gap-2 p-2 border rounded hover:bg-gray-50 cursor-pointer';
+      wrapper.innerHTML = `
+        <input type="checkbox" class="language-checkbox" data-lang="${lang}" id="${id}">
+        <span class="font-medium">${lang}</span>
+      `;
+      langList.appendChild(wrapper);
+    });
+  }
+
+  initLanguages();
+
+  /***************************************************************************
+   * Helper: shuffle array (Fisher-Yates)
+   ***************************************************************************/
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  /***************************************************************************
+   * Start Test: collect languages, pick questions randomly and start quiz
+   ***************************************************************************/
+  startBtn.addEventListener('click', () => {
+    selectedLangs = Array.from(document.querySelectorAll('.language-checkbox:checked')).map(el => el.dataset.lang);
+
+    if (selectedLangs.length === 0) {
+      alert('Please select at least one language to start the test.');
+      return;
+    }
+
+    const requestedCount = parseInt(numQuestionsSelect.value, 10);
+    // Build pool of questions filtered by selected languages
+    let pool = QUESTION_BANK.filter(q => selectedLangs.includes(q.language));
+    if (pool.length === 0) {
+      alert('No questions available for selected languages.');
+      return;
+    }
+
+    // Shuffle and take requestedCount (or pool size if lower)
+    const shuffledPool = shuffle(pool);
+    quizQuestions = shuffledPool.slice(0, Math.min(requestedCount, shuffledPool.length));
+
+    // Reset state
+    currentIndex = 0;
+    answers = {};
+    score = 0;
+    liveScore.textContent = '0';
+
+    // UI switch
+    stepSelect.classList.add('hidden');
+    stepQuiz.classList.remove('hidden');
+    stepResult.classList.add('hidden');
+
+    renderQuestion();
+    updateProgress();
+    saveSession();
+  });
+
+  /***************************************************************************
+   * Render Question & Options
+   ***************************************************************************/
+  function renderQuestion() {
+    const q = quizQuestions[currentIndex];
+    qIndexEl.textContent = `Question ${currentIndex + 1} of ${quizQuestions.length}`;
+    qLangEl.textContent = q.language;
+    questionText.textContent = q.question;
+
+    // build options
+    optionsWrap.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'text-left border rounded p-3 w-full hover:bg-gray-50 transition';
+      btn.innerHTML = `<div class="flex items-center"><div class="mr-3 text-sm text-gray-700 font-medium">${String.fromCharCode(65+i)}.</div><div class="text-gray-800">${opt}</div></div>`;
+      btn.dataset.index = i;
+      // Mark selected if present
+      const saved = answers[currentIndex];
+      if (saved === i) {
+        btn.classList.add('option-selected');
+      }
+      btn.addEventListener('click', () => {
+        // Save answer
+        answers[currentIndex] = i;
+        // update UI: highlight
+        Array.from(optionsWrap.children).forEach(c=>c.classList.remove('option-selected'));
+        btn.classList.add('option-selected');
+        saveSession();
+        // Optionally compute live score preview
+        computeLiveScore();
+      });
+      optionsWrap.appendChild(btn);
+    });
+
+    // Prev / Next button state
+    prevBtn.disabled = currentIndex === 0;
+    nextBtn.disabled = currentIndex === quizQuestions.length - 1;
+
+    updateProgress();
+  }
+
+  /***************************************************************************
+   * Navigation
+   ***************************************************************************/
+  prevBtn.addEventListener('click', () => {
+    if (currentIndex > 0) {
+      currentIndex--;
+      renderQuestion();
+      saveSession();
+    }
+  });
+  nextBtn.addEventListener('click', () => {
+    if (currentIndex < quizQuestions.length - 1) {
+      currentIndex++;
+      renderQuestion();
+      saveSession();
+    }
+  });
+
+  /***************************************************************************
+   * Progress & Live Score
+   ***************************************************************************/
+  function updateProgress() {
+    const pct = Math.round(((currentIndex) / quizQuestions.length) * 100);
+    progressBar.style.width = `${pct}%`;
+    liveScore.textContent = computeLiveScore();
+  }
+
+  function computeLiveScore() {
+    // calculate current correct answers
+    let correct = 0;
+    quizQuestions.forEach((q, idx) => {
+      if (answers[idx] !== undefined && answers[idx] === q.correctAnswer) correct++;
+    });
+    liveScore.textContent = `${correct}/${quizQuestions.length}`;
+    return `${correct}/${quizQuestions.length}`;
+  }
+
+  /***************************************************************************
+   * Submit Test
+   ***************************************************************************/
+  submitBtn.addEventListener('click', () => {
+    if (!confirm('Submit test now?')) return;
+    // Ensure at least one answer selected
+    const answeredCount = Object.keys(answers).length;
+    if (answeredCount === 0) {
+      if (!confirm('You have not answered any question. Submit anyway?')) return;
+    }
+
+    // Calculate final score
+    let correct = 0;
+    quizQuestions.forEach((q, idx) => {
+      if (answers[idx] !== undefined && answers[idx] === q.correctAnswer) correct++;
+    });
+    const percent = Math.round((correct / quizQuestions.length) * 100);
+
+    stepQuiz.classList.add('hidden');
+    stepResult.classList.remove('hidden');
+
+    // Result UI
+    resultBox.innerHTML = `<p class="mb-2">You scored <strong>${correct}/${quizQuestions.length}</strong> (${percent}%).</p>`;
+    if (percent >= PASS_PERCENT) {
+      // Passed
+      resumeArea.classList.remove('hidden');
+      failArea.classList.add('hidden');
+      resultBox.innerHTML += `<p class="text-green-700">Congratulations! You passed. You can upload your resume below.</p>`;
+    } else {
+      // Failed
+      resumeArea.classList.add('hidden');
+      failArea.classList.remove('hidden');
+      resultBox.innerHTML += `<p class="text-red-700">You did not meet the passing threshold (${PASS_PERCENT}%).</p>`;
+    }
+
+    // clear saved session to free up or keep it — we'll clear answers but keep result
+    clearSession();
+  });
+
+  /***************************************************************************
+   * Restart
+   ***************************************************************************/
+  restartBtn.addEventListener('click', () => {
+    // reset UI
+    stepSelect.classList.remove('hidden');
+    stepQuiz.classList.add('hidden');
+    stepResult.classList.add('hidden');
+    // reset internal
+    selectedLangs = [];
+    quizQuestions = [];
+    currentIndex = 0;
+    answers = {};
+    score = 0;
+    liveScore.textContent = '0';
+    // Uncheck language checkboxes
+    document.querySelectorAll('.language-checkbox').forEach(cb => cb.checked = false);
+    // hide areas
+    resumeArea.classList.add('hidden');
+    failArea.classList.add('hidden');
+  });
+
+  /***************************************************************************
+   * Session save/load using localStorage (basic)
+   ***************************************************************************/
+  function saveSession() {
+    const data = {
+      selectedLangs,
+      quizQuestions, // contains question objects
+      currentIndex,
+      answers
+    };
+    try { localStorage.setItem('assessment_session', JSON.stringify(data)); } catch(e) { /* ignore */ }
+  }
+  function loadSession() {
+    try {
+      const raw = localStorage.getItem('assessment_session');
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      if (data && data.quizQuestions && data.quizQuestions.length) {
+        selectedLangs = data.selectedLangs || [];
+        quizQuestions = data.quizQuestions;
+        currentIndex = data.currentIndex || 0;
+        answers = data.answers || {};
+        // switch to quiz view
+        stepSelect.classList.add('hidden');
+        stepQuiz.classList.remove('hidden');
+        stepResult.classList.add('hidden');
+        renderQuestion();
+        updateProgress();
+        return true;
+      }
+    } catch(e) { }
+    return false;
+  }
+  function clearSession() { try { localStorage.removeItem('assessment_session'); } catch(e){} }
+
+  // Attempt to restore
+  loadSession();
+
+  /***************************************************************************
+   * Resume Upload (simple POST to upload.php)
+   ***************************************************************************/
+  uploadForm.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const file = resumeFile.files[0];
+    if (!file) {
+      uploadStatus.textContent = 'Please select a file (PDF/DOC/DOCX).';
+      return;
+    }
+    const allowed = ['application/pdf','application/msword',
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+    if (!allowed.includes(file.type)) {
+      uploadStatus.textContent = 'Invalid file type. Use PDF, DOC, or DOCX.';
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) { // 2 MB limit
+      uploadStatus.textContent = 'File too large. Max 2MB.';
+      return;
+    }
+
+    uploadStatus.textContent = 'Uploading...';
+    const formData = new FormData();
+    formData.append('resume', file);
+
+    try {
+      const res = await fetch('upload.php', { method: 'POST', body: formData });
+      const text = await res.text();
+      if (res.ok) {
+        uploadStatus.textContent = 'Upload successful.';
+      } else {
+        uploadStatus.textContent = 'Upload failed: ' + text;
+      }
+    } catch (err) {
+      uploadStatus.textContent = 'Upload error: ' + err.message;
+    }
+  });
+
+  </script>
+</body>
+</html>

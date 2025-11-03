@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Email Templates</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center p-6">
+  <div class="w-full max-w-4xl bg-white shadow-md rounded-lg p-6">
+
+```
+<!-- Selection Template -->
+<h2 class="text-xl font-semibold border-b-2 border-orange-500 mb-4 pb-1">Selection Template:</h2>
+<div class="bg-gray-100 p-6 rounded-md mb-8 relative">
+  <button 
+    onclick="copyText('selectionText')" 
+    class="absolute top-3 right-3 text-gray-500 hover:text-gray-800 transition"
+    title="Copy Template">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h8m-8 4h8m-8 4h8M4 6h16v12H4z" />
+    </svg>
+  </button>
+
+  <pre id="selectionText" class="whitespace-pre-line text-gray-800 leading-relaxed font-mono text-[15px]">
+```
+
+Dear [Candidate Name],
+
+We are pleased to inform you that you have been selected for the position of [Position].
+
+Please reply to this email to confirm your acceptance.
+
+Best regards,
+HR Team </pre> </div>
+
+```
+<!-- Rejection Template -->
+<h2 class="text-xl font-semibold mb-4">Rejection Template:</h2>
+<div class="bg-gray-100 p-6 rounded-md relative">
+  <button 
+    onclick="copyText('rejectionText')" 
+    class="absolute top-3 right-3 text-gray-500 hover:text-gray-800 transition"
+    title="Copy Template">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h8m-8 4h8m-8 4h8M4 6h16v12H4z" />
+    </svg>
+  </button>
+
+  <pre id="rejectionText" class="whitespace-pre-line text-gray-800 leading-relaxed font-mono text-[15px]">
+```
+
+Dear [Candidate Name],
+
+Thank you for applying for the position of [Position].
+
+We regret to inform you that we have decided to move forward with other candidates.
+
+Best regards,
+HR Team </pre> </div>
+
+  </div>
+
+  <!-- JavaScript for Copy Function -->
+
+  <script>
+    function copyText(id) {
+      const text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("Template copied to clipboard!");
+      });
+    }
+  </script>
+
+</body>
+</html>
