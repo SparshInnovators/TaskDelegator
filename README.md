@@ -1,30 +1,12 @@
-# WeekoffTable
+# TaskDelegator
 
-A front-end web application built using **Vite, React, and Tailwind CSS** to display and manage weekly off schedules in a clean and responsive table format.
+TaskDelegator is a curated collection of web development tasks provided by our company. This project aims to offer learning opportunities for developers while contributing to real-world projects.
 
-## 📌 Overview
+## About This Repository
 
-WeekoffTable is a lightweight React application that helps visualize weekly off days.  
-The project focuses on modern front-end development practices using Vite for fast builds and Tailwind CSS for utility-first styling.
+TaskDelegator serves as a central hub for web development tasks that our company needs assistance with. By participating, developers can:
 
-## ⚙️ Tech Stack
-
-- **Vite** – Fast development server and build tool  
-- **React** – Component-based UI library  
-- **Tailwind CSS** – Utility-first CSS framework  
-- **JavaScript (ES6+)**
-
-## 🚀 Features
-
-- Dynamic week-off table using React components
-- Responsive UI with Tailwind CSS
-- Fast development and hot reload with Vite
-- Clean and maintainable component structure
-
-## 🛠️ Getting Started
-
-Follow these steps to run the project locally.
-
-### 1️⃣ Clone the repository
-```bash
-git clone https://github.com/amarkr138/WeekoffTable.git
+1. Gain practical experience in web development
+2. Contribute to actual projects
+3. Learn new technologies and best practices
+4. Potentially showcase their skills to our company
